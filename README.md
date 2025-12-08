@@ -11,21 +11,34 @@ System Dashboard: Both Admin and Staff can view key statistics like total studen
 CSV Export: Admins can easily export all student data into a spreadsheet-friendly .csv file for external analysis.
 
   Role                      Primary Functions
+
 👑 Admin    "Full Control: Add ➕, Edit ✏️ (any detail), View all/single student, Export Data (CSV), View Dashboard."
+
 🧑‍🏫 Staff    "Academic Update: Edit Attendance and Marks only, View all/single student, View Dashboard."
+
 🧑‍🎓 Student  "Self View: Log in to view their full profile (all marks, attendance, and personal details)."
+
 🚶 Guest    "Basic View: Log in to view only the basic details (ID, Name, Dept, Email) of any student."
 
 🔑 Default Credentials (How to Log In)
     Role              Username / ID               Password
+
 👑 Admin                 admin                   admin123
+
 🧑‍🏫 Staff                 staff                   staff123
+
 🚶 Guest                 guest                   guest123
+
 🧑‍🎓 Student   (Use an existing Student ID)  (Student's corresponding password)
 
 💻 How to Use the System
+
 Run the Program: Execute the compiled C++ file (sms.exe or ./sms).
+
 Choose a Role: Select the number corresponding to the role you want (1-5) from the main menu.
+
 Log In: Enter the required credentials (see table above).
+
 Follow the Menu: Navigate the menu specific to your role. For example, if you are Admin, you will see options to Add, Edit, View, or Export data.
+
 Press Enter to Continue: After every action, the screen will prompt you to press Enter to continue, keeping the workflow clear and organized.
