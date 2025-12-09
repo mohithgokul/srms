@@ -14,12 +14,9 @@ using namespace std;
 
 // ====================== STRUCT ====================================
 struct Student {
-    string id, name, department, email, password, club, semResult;
+    string id, name, department, email, password, club, gpa;
 
-    // Attendance
     int attCoding = 0, attCPP = 0, attDAA = 0;
-
-    // Subject Marks
     int markCoding = 0, markCPP = 0, markDAA = 0;
 };
 
@@ -52,7 +49,7 @@ void logActivity(const string &userType, const string &action) {
 void backupStudent(const Student &s) {
     ofstream out("backup_" + s.id + ".txt");
     if (out) out << s.id << "|" << s.name << "|" << s.department << "|" << s.email << "|"
-                 << s.password << "|" << s.club << "|" << s.semResult << "|"
+                 << s.password << "|" << s.club << "|" << s.gpa << "|"
                  << s.attCoding << "|" << s.attCPP << "|" << s.attDAA << "|"
                  << s.markCoding << "|" << s.markCPP << "|" << s.markDAA;
 }
@@ -61,7 +58,7 @@ void backupStudent(const Student &s) {
 string serialize(const Student &s) {
     stringstream ss;
     ss << s.id << "|" << s.name << "|" << s.department << "|" << s.email << "|"
-       << s.password << "|" << s.club << "|" << s.semResult << "|"
+       << s.password << "|" << s.club << "|" << s.gpa << "|"
        << s.attCoding << "|" << s.attCPP << "|" << s.attDAA << "|"
        << s.markCoding << "|" << s.markCPP << "|" << s.markDAA;
     return ss.str();
@@ -78,7 +75,7 @@ Student deserialize(const string &line) {
     getline(ss, s.email, '|');
     getline(ss, s.password, '|');
     getline(ss, s.club, '|');
-    getline(ss, s.semResult, '|');
+    getline(ss, s.gpa, '|');
 
     getline(ss, token, '|'); if (!token.empty()) s.attCoding = stoi(token);
     getline(ss, token, '|'); if (!token.empty()) s.attCPP = stoi(token);
@@ -125,6 +122,16 @@ void updateStudent(const Student &s) {
     rename("temp.txt", "students.txt");
 }
 
+// ====================== GPA CALC ====================================
+void calculateGPA(Student &s) {
+    int total = s.markCoding + s.markCPP + s.markDAA;
+    float gpa = total / 30.0;
+
+    stringstream ss;
+    ss << fixed << setprecision(2) << gpa;
+    s.gpa = ss.str();
+}
+
 // ====================== DISPLAY ===================================
 void showBasic(const Student &s) {
     cout << "ID: " << s.id << "\nName: " << s.name
@@ -133,15 +140,33 @@ void showBasic(const Student &s) {
 }
 
 void showFull(const Student &s) {
-    showBasic(s);
+    cout << "\n---------------- STUDENT DETAILS ----------------\n";
+    cout << "ID      : " << s.id << "\n";
+    cout << "Name    : " << s.name << "\n";
+    cout << "Dept    : " << s.department << "\n";
+    cout << "Email   : " << s.email << "\n";
+    cout << "Club    : " << s.club << "\n";
+    cout << "GPA     : " << s.gpa << "\n\n";
 
-    cout << "Club: " << s.club
-         << "\nSemester Result: " << s.semResult
-         << "\nAttendance - Coding: " << s.attCoding << "%, C++: " << s.attCPP
-         << "%, DAA: " << s.attDAA << "%"
-         << "\nMarks - Coding: " << s.markCoding << ", C++: " 
-         << s.markCPP << ", DAA: " << s.markDAA << "\n";
+    cout << "******** Attendance (%) ********\n";
+    cout << "+---------+-------+-----+-----+\n";
+    cout << "| Subject | Coding| C++ | DAA |\n";
+    cout << "+---------+-------+-----+-----+\n";
+    cout << "| Value   |  " << setw(3) << s.attCoding
+         << "  | " << setw(3) << s.attCPP
+         << " | " << setw(3) << s.attDAA << " |\n";
+    cout << "+---------+-------+-----+-----+\n\n";
+
+    cout << "******** Marks ********\n";
+    cout << "+---------+-------+-----+-----+\n";
+    cout << "| Subject | Coding| C++ | DAA |\n";
+    cout << "+---------+-------+-----+-----+\n";
+    cout << "| Value   |  " << setw(3) << s.markCoding
+         << "  | " << setw(3) << s.markCPP
+         << " | " << setw(3) << s.markDAA << " |\n";
+    cout << "+---------+-------+-----+-----+\n";
 }
+
 
 // ====================== FEATURES ===================================
 void viewSingleStudent() {
@@ -182,14 +207,13 @@ void addStudent() {
     cout << "Club: ";
     getline(cin, s.club);
 
-    cout << "Semester Result: ";
-    cin >> s.semResult;
-
     cout << "Attendance (Coding C++ DAA): ";
     cin >> s.attCoding >> s.attCPP >> s.attDAA;
 
     cout << "Marks (Coding C++ DAA): ";
     cin >> s.markCoding >> s.markCPP >> s.markDAA;
+
+    calculateGPA(s);
 
     ofstream out("students.txt", ios::app);
     out << serialize(s) << "\n";
@@ -214,9 +238,9 @@ void editStudent() {
     int ch;
     while (true) {
         cout << "\n--- Edit Menu for Student " << s.id << " ---\n";
-        cout << "1. Name\n2. Department\n3. Email\n4. Club\n5. Semester Result\n";
-        cout << "6. Attendance (Coding/C++/DAA)\n7. Marks (Coding/C++/DAA)\n";
-        cout << "8. Password\n9. Save & Exit\nChoice: ";
+        cout << "1. Name\n2. Department\n3. Email\n4. Club\n";
+        cout << "5. Attendance (Coding/C++/DAA)\n6. Marks (Coding/C++/DAA)\n";
+        cout << "7. Password\n8. Save & Exit\nChoice: ";
         cin >> ch;
         cin.ignore();
 
@@ -237,22 +261,19 @@ void editStudent() {
             getline(cin, s.club);
         }
         else if (ch == 5) {
-            cout << "New Sem Result: ";
-            cin >> s.semResult;
-        }
-        else if (ch == 6) {
             cout << "New Attendance: ";
             cin >> s.attCoding >> s.attCPP >> s.attDAA;
         }
-        else if (ch == 7) {
+        else if (ch == 6) {
             cout << "New Marks: ";
             cin >> s.markCoding >> s.markCPP >> s.markDAA;
+            calculateGPA(s);
         }
-        else if (ch == 8) {
+        else if (ch == 7) {
             cout << "New Password: ";
             cin >> s.password;
         }
-        else if (ch == 9) {
+        else if (ch == 8) {
             updateStudent(s);
             backupStudent(s);
             logActivity("ADMIN", "Edited student " + s.id);
@@ -280,8 +301,7 @@ void staffEditAttendance() {
         cout << "1. Update Attendance Only\n";
         cout << "2. Update Marks Only\n";
         cout << "3. Update Both Attendance + Marks\n";
-        cout << "4. Save & Exit\n";
-        cout << "Choice: ";
+        cout << "4. Save & Exit\nChoice: ";
         cin >> ch;
 
         if (ch == 1) {
@@ -291,12 +311,14 @@ void staffEditAttendance() {
         else if (ch == 2) {
             cout << "Enter Marks: ";
             cin >> s.markCoding >> s.markCPP >> s.markDAA;
+            calculateGPA(s);
         }
         else if (ch == 3) {
             cout << "Enter Attendance: ";
             cin >> s.attCoding >> s.attCPP >> s.attDAA;
             cout << "Enter Marks: ";
             cin >> s.markCoding >> s.markCPP >> s.markDAA;
+            calculateGPA(s);
         }
         else if (ch == 4) {
             updateStudent(s);
@@ -324,13 +346,13 @@ void exportCSV() {
     ifstream file("students.txt");
     ofstream csv("students_export.csv");
 
-    csv << "ID,Name,Dept,Email,Club,Sem,CodingAtt,CPPAtt,DAAAtt,CodingMark,CPPMark,DAAMark\n";
+    csv << "ID,Name,Dept,Email,Club,GPA,CodingAtt,CPPAtt,DAAAtt,CodingMark,CPPMark,DAAMark\n";
 
     string line;
     while (getline(file, line)) {
         Student s = deserialize(line);
         csv << s.id << "," << s.name << "," << s.department << "," << s.email 
-            << "," << s.club << "," << s.semResult << "," << s.attCoding << ","
+            << "," << s.club << "," << s.gpa << "," << s.attCoding << "," 
             << s.attCPP << "," << s.attDAA << "," << s.markCoding << "," 
             << s.markCPP << "," << s.markDAA << "\n";
     }
@@ -345,7 +367,7 @@ void showDashboard() {
     string line;
 
     int count = 0, sumC = 0, sumCPP = 0, sumDAA = 0;
-    int pass = 0;
+    float totalGPA = 0;
 
     while (getline(file, line)) {
         Student s = deserialize(line);
@@ -354,8 +376,7 @@ void showDashboard() {
         sumC += s.attCoding;
         sumCPP += s.attCPP;
         sumDAA += s.attDAA;
-
-        if (s.semResult != "F") pass++;
+        totalGPA += stof(s.gpa);
     }
 
     if (count == 0) {
@@ -368,7 +389,7 @@ void showDashboard() {
     cout << "Avg Coding Attendance: " << sumC / count << "%\n";
     cout << "Avg C++ Attendance: " << sumCPP / count << "%\n";
     cout << "Avg DAA Attendance: " << sumDAA / count << "%\n";
-    cout << "Pass Percentage: " << (pass * 100) / count << "%\n";
+    cout << "Avg GPA: " << fixed << setprecision(2) << (totalGPA / count) << "\n";
 }
 
 // ====================== LOGIN & MENUS ==============================
